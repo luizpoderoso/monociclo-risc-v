@@ -62,7 +62,7 @@ O output esperado é:
 8: tb_cpu.v:26: $finish called at 3008 (1s)
 ```
 
-> As linhas `4-7` exibem o estado atual de cada torre. Perceba que as torres `origem` e `auxiliar` ainda possuem valores. Esse comportamento não é um erro, e sim decorrente da forma que o algoritmo funciona, controlando o índice de topo das torres com os registradores `s1`, `s3` e `s5`. Dessa forma, perceba que, na linha `7`, os índices armazenados em `s1` e `s5` são iguais a -1, indicando que as torres estão vazias (não possuem discos).
+> As linhas `4-7` exibem o estado atual de cada torre. Perceba que as torres `origem` e `auxiliar` ainda possuem valores. Esse comportamento não é um erro, e sim decorrente da forma que o algoritmo funciona, controlando o índice de topo das torres com os registradores `s1`, `s3` e `s5`, respectivamente. Dessa forma, perceba que, na linha `7`, os índices armazenados em `s1` e `s5` são iguais a -1, indicando que as torres estão vazias (não possuem discos), enquanto o de `s3` (torre de destino) é 2, ou seja, possui 3 discos.
 
 Por fim, para visualizar a *testbench* no visualizador de ondas:
 
