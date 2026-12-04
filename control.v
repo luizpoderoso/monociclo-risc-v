@@ -1,15 +1,15 @@
 module control(
     input [6:0] op,
     input [2:0] funct3,
-    input funct7,
+    input funct7_bit30,
     input zero,
     output reg mem_write,
     output reg alu_src,
     output reg reg_write,
     output reg [1:0] pc_src,
     output reg [1:0] result_src,
-    output reg [2:0] alu_ctrl,
-    output reg [2:0] imm_src
+    output reg [2:0] imm_src,
+    output reg [3:0] alu_ctrl
 );
     always @(*) begin
         mem_write  = 1'b0;     // não pode escrever na memória
@@ -17,8 +17,8 @@ module control(
         reg_write  = 1'b0;     // não pode escrever no reg
         pc_src     = 2'b00;    // pc + 4
         result_src = 2'b00;    // result vem da ALU
-        alu_ctrl   = 3'b000;   // soma
         imm_src    = 3'b000;   // tipo I
+        alu_ctrl   = 4'b0000;   // soma
 
         case (op)
             7'b0010011: begin          // addi e slli
@@ -26,8 +26,8 @@ module control(
                 alu_src   = 1'b1;      // src_b = imediato
                 imm_src   = 3'b000;    // tipo I
                 
-                if (funct3 == 3'b001)  // slli
-                    alu_ctrl = 3'b100; // shift
+                if (funct3 == 3'b001)   // slli
+                    alu_ctrl = 4'b0001; // shift
             end
             7'b0000011: begin          // lw
                 reg_write  = 1'b1;     // grava em rd
@@ -50,8 +50,9 @@ module control(
                 result_src = 2'b10;    // result = pc + 4
                 pc_src     = 2'b01;    // pc = pc + imm
             end
-            7'b0110011: begin          // add
+            7'b0110011: begin          // tipo R
                 reg_write = 1'b1;      // pode escrever no reg
+                alu_ctrl = {funct7_bit30, funct3};
             end
             7'b1100111: begin          // jalr
                 reg_write  = 1'b1;     // grava em rd
@@ -59,7 +60,7 @@ module control(
                 pc_src     = 2'b10;    // pc = pc + imm
             end
             7'b1100011: begin          // beq
-                alu_ctrl  = 3'b001;    // subtração
+                alu_ctrl  = 4'b1000;   // subtração
                 imm_src   = 3'b010;    // tipo B
                 if (zero)              // se forem iguais
                     pc_src = 2'b01;    // pc = pc_target

@@ -18,7 +18,8 @@ module cpu(input clk, input rst);
     // Control
     wire mem_write, alu_src, reg_write;
     wire [1:0] result_src, pc_src;
-    wire [2:0] imm_src, alu_ctrl;
+    wire [2:0] imm_src;
+    wire [3:0] alu_ctrl;
 
     // ================== VALORES PC ==================
     assign pc_plus4 = pc + 4;
@@ -53,7 +54,7 @@ module cpu(input clk, input rst);
     control CTRL(
         .op(instr[6:0]),
         .funct3(instr[14:12]),
-        .funct7(instr[30]),
+        .funct7_bit30(instr[30]),
         .zero(zero),
         .mem_write(mem_write),
         .alu_src(alu_src),
