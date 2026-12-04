@@ -3,12 +3,24 @@
 module tb_cpu;
     reg clk = 0;
     reg rst = 1;
+    reg [8*256-1:0] instr_arq, dados_arq;
 
     cpu dut (.clk(clk), .rst(rst));
 
     always #5 clk = ~clk;
 
     initial begin
+        // caso o arquivo de instruções não tenha sido informado, mostrar erro
+        if (!$value$plusargs("PROG=%s", instr_arq)) begin
+            $display("Informe o programa: vvp cpu_sim +PROG=hex/arquivo.hex");
+            $finish;
+        end
+        $readmemh(instr_arq, dut.I_MEM.mem);
+
+        // carregar dados se o arquivo for informado
+        if ($value$plusargs("DATA=%s", dados_arq))
+            $readmemh(dados_arq, dut.D_MEM.mem);
+
         $dumpfile("cpu.vcd");
         $dumpvars(0, tb_cpu);
 
