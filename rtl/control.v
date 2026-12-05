@@ -21,13 +21,13 @@ module control(
         alu_ctrl   = 4'b0000;   // soma
 
         case (op)
-            7'b0010011: begin          // addi e slli
+            7'b0010011: begin          // tipo I (exceto lw)
                 reg_write = 1'b1;      // grava em rd
                 alu_src   = 1'b1;      // src_b = imediato
                 imm_src   = 3'b000;    // tipo I
                 
-                if (funct3 == 3'b001)   // slli
-                    alu_ctrl = 4'b0001; // shift
+                if (funct3 == 3'b101) alu_ctrl = {funct7_bit30, funct3};
+                else alu_ctrl = {1'b0, funct3};
             end
             7'b0000011: begin          // lw
                 reg_write  = 1'b1;     // grava em rd
