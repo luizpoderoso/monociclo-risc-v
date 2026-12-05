@@ -11,8 +11,8 @@ module cpu(input clk, input rst);
     // Instrução + PC
     wire [31:0] pc, pc_next, pc_target, pc_plus4, instr;
     // ALU
-    wire [31:0] imm_ext, src_a, src_b, alu_result;
-    wire zero;
+    wire [31:0] imm_ext, rd1, src_a, src_b, alu_result;
+    wire zero, a_zero;
     // Memória de Dados + Result
     wire [31:0] write_data, read_data, result;
     // Control
@@ -26,6 +26,7 @@ module cpu(input clk, input rst);
     assign pc_target = pc + imm_ext;
 
     // ================== MUX ==================
+    assign src_a = a_zero ? 32'd0 : rd1;
     assign src_b = alu_src ? imm_ext : write_data;
 
     assign result = (result_src == 2'b00) ? alu_result :
@@ -56,6 +57,7 @@ module cpu(input clk, input rst);
         .funct3(instr[14:12]),
         .funct7_bit30(instr[30]),
         .zero(zero),
+        .a_zero(a_zero),
         .mem_write(mem_write),
         .alu_src(alu_src),
         .reg_write(reg_write),
@@ -72,7 +74,7 @@ module cpu(input clk, input rst);
         .a2(instr[24:20]),
         .a3(instr[11:7]),
         .wd3(result),
-        .rd1(src_a),
+        .rd1(rd1),
         .rd2(write_data)
     );
 

@@ -3,6 +3,7 @@ module control(
     input [2:0] funct3,
     input funct7_bit30,
     input zero,
+    output reg a_zero,
     output reg mem_write,
     output reg alu_src,
     output reg reg_write,
@@ -15,10 +16,11 @@ module control(
         mem_write  = 1'b0;     // não pode escrever na memória
         alu_src    = 1'b0;     // src_b = write_data
         reg_write  = 1'b0;     // não pode escrever no reg
+        a_zero     = 1'b0;     // src_a = rd1
         pc_src     = 2'b00;    // pc + 4
         result_src = 2'b00;    // result vem da ALU
         imm_src    = 3'b000;   // tipo I
-        alu_ctrl   = 4'b0000;   // soma
+        alu_ctrl   = 4'b0000;  // soma
 
         case (op)
             7'b0010011: begin          // tipo I (exceto lw)
@@ -38,6 +40,12 @@ module control(
                 mem_write = 1'b1;      // pode escrever na memória
                 alu_src   = 1'b1;      // src_b = imediato
                 imm_src   = 3'b001;    // tipo S
+            end
+            7'b0110111: begin          // lui
+                reg_write = 1'b1;      // grava em rd
+                a_zero = 1'b1;         // src_a = 0
+                alu_src = 1'b1;        // src_b = imediato
+                imm_src = 3'b100;      // tipo U
             end
             7'b0010111: begin          // auipc
                 reg_write  = 1'b1;     // grava em rd
