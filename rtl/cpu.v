@@ -6,6 +6,7 @@
 `include "pc_reg.v"
 `include "reg_file.v"
 `include "branch_unit.v"
+`include "load_unit.v"
 
 module cpu(input clk, input rst);
     // ================== FIOS ==================
@@ -15,7 +16,7 @@ module cpu(input clk, input rst);
     wire [31:0] imm_ext, rd1, src_a, src_b, alu_result;
     wire branch, a_zero;
     // Memória de Dados + Result
-    wire [31:0] write_data, read_data, result;
+    wire [31:0] write_data, read_data, load_data, result;
     // Control
     wire mem_write, alu_src, reg_write;
     wire [1:0] result_src, pc_src;
@@ -31,7 +32,7 @@ module cpu(input clk, input rst);
     assign src_b = alu_src ? imm_ext : write_data;
 
     assign result = (result_src == 2'b00) ? alu_result :
-                (result_src == 2'b01) ? read_data  :
+                (result_src == 2'b01) ? load_data  :
                 (result_src == 2'b10) ? pc_plus4   :
                                         pc_target;   // 2'b11
 
@@ -106,5 +107,12 @@ module cpu(input clk, input rst);
         .addr(alu_result),
         .wd(write_data),
         .rd(read_data)
+    );
+
+    load_unit LOAD_UNIT(
+        .word(read_data),
+        .offset(alu_result[1:0]),
+        .funct3(instr[14:12]),
+        .load_data(load_data)
     );
 endmodule

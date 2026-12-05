@@ -23,7 +23,7 @@ module control(
         alu_ctrl   = 4'b0000;  // soma
 
         case (op)
-            7'b0010011: begin          // tipo I (exceto lw)
+            7'b0010011: begin          // tipo I (exceto os de carregamento e jalr)
                 reg_write = 1'b1;      // grava em rd
                 alu_src   = 1'b1;      // src_b = imediato
                 imm_src   = 3'b000;    // tipo I
@@ -31,7 +31,12 @@ module control(
                 if (funct3 == 3'b101) alu_ctrl = {funct7_bit30, funct3};
                 else alu_ctrl = {1'b0, funct3};
             end
-            7'b0000011: begin          // lw
+            7'b1100111: begin          // tipo I - jalr
+                reg_write  = 1'b1;     // grava em rd
+                result_src = 2'b10;    // result = pc + 4
+                pc_src     = 2'b10;    // pc = pc + imm
+            end
+            7'b0000011: begin          // tipo I - carregamento (lw, lb, lh, etc.)
                 reg_write  = 1'b1;     // grava em rd
                 alu_src    = 1'b1;     // src_b = imediato
                 result_src = 2'b01;    // result vem da memória
@@ -61,11 +66,6 @@ module control(
             7'b0110011: begin          // tipo R
                 reg_write = 1'b1;      // pode escrever no reg
                 alu_ctrl = {funct7_bit30, funct3};
-            end
-            7'b1100111: begin          // jalr
-                reg_write  = 1'b1;     // grava em rd
-                result_src = 2'b10;    // result = pc + 4
-                pc_src     = 2'b10;    // pc = pc + imm
             end
             7'b1100011: begin          // tipo B
                 imm_src = 3'b010;      // tipo B
