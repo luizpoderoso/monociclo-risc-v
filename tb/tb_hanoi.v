@@ -9,7 +9,7 @@ module tb_hanoi;
     always #5 clk = ~clk;
 
     initial begin
-        $dumpfile("hanoi.vcd");
+        $dumpfile("build/hanoi.vcd");
         $dumpvars(0, tb_hanoi);
 
         // carregar memórias de instruções e dados

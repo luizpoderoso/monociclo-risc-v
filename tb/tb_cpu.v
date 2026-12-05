@@ -21,7 +21,7 @@ module tb_cpu;
         if ($value$plusargs("DATA=%s", dados_arq))
             $readmemh(dados_arq, dut.D_MEM.mem);
 
-        $dumpfile("cpu.vcd");
+        $dumpfile("build/cpu.vcd");
         $dumpvars(0, tb_cpu);
 
         #8 rst = 0;     // rst ativo na 1ª subida, então PC = 0

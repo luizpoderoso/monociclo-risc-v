@@ -1,3 +1,4 @@
-*_sim
-*.vcd
-hex/qualquer.asm
+build/*
+*/qualquer.asm
+
+!build/.gitkeep
