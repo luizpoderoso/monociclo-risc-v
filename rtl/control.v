@@ -2,7 +2,7 @@ module control(
     input [6:0] op,
     input [2:0] funct3,
     input funct7_bit30,
-    input zero,
+    input branch,
     output reg a_zero,
     output reg mem_write,
     output reg alu_src,
@@ -67,11 +67,10 @@ module control(
                 result_src = 2'b10;    // result = pc + 4
                 pc_src     = 2'b10;    // pc = pc + imm
             end
-            7'b1100011: begin          // beq
-                alu_ctrl  = 4'b1000;   // subtração
-                imm_src   = 3'b010;    // tipo B
-                if (zero)              // se forem iguais
-                    pc_src = 2'b01;    // pc = pc_target
+            7'b1100011: begin          // tipo B
+                imm_src = 3'b010;      // tipo B
+                if (branch)            // se rd1 == rd2
+                    pc_src = 2'b01;    // desvio
             end
         endcase
     end

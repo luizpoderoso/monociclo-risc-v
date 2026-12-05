@@ -5,6 +5,7 @@
 `include "instr_mem.v"
 `include "pc_reg.v"
 `include "reg_file.v"
+`include "branch_unit.v"
 
 module cpu(input clk, input rst);
     // ================== FIOS ==================
@@ -12,7 +13,7 @@ module cpu(input clk, input rst);
     wire [31:0] pc, pc_next, pc_target, pc_plus4, instr;
     // ALU
     wire [31:0] imm_ext, rd1, src_a, src_b, alu_result;
-    wire zero, a_zero;
+    wire branch, a_zero;
     // Memória de Dados + Result
     wire [31:0] write_data, read_data, result;
     // Control
@@ -36,8 +37,8 @@ module cpu(input clk, input rst);
 
     assign pc_next = (pc_src == 2'b00) ? pc_plus4   :
                  (pc_src == 2'b01) ? pc_target  :
-                 (pc_src == 2'b10) ? alu_result :
-                                     pc_plus4;       // 2'b11 não é usado
+                 (pc_src == 2'b10) ? {alu_result[31:1], 1'b0} :  // endereço par
+                                     pc_plus4;                   // 2'b11 não é usado
 
     // ================== Datapath ==================
     pc_reg PC (
@@ -56,7 +57,7 @@ module cpu(input clk, input rst);
         .op(instr[6:0]),
         .funct3(instr[14:12]),
         .funct7_bit30(instr[30]),
-        .zero(zero),
+        .branch(branch),
         .a_zero(a_zero),
         .mem_write(mem_write),
         .alu_src(alu_src),
@@ -89,7 +90,14 @@ module cpu(input clk, input rst);
         .src_a(src_a),
         .src_b(src_b),
         .alu_result(alu_result),
-        .zero(zero)
+        .zero() // não é mais utilizado pelo cpu (fio 'branch')
+    );
+
+    branch_unit BRANCH_UNIT(
+        .a(rd1),
+        .b(write_data), // rd2
+        .funct3(instr[14:12]),
+        .branch(branch)
     );
 
     data_mem D_MEM(
