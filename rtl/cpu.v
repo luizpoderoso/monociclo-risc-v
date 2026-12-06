@@ -9,7 +9,11 @@
 `include "load_unit.v"
 `include "store_unit.v"
 
-module cpu(input clk, input rst);
+module cpu(
+    input clk, 
+    input rst,
+    output halt_ecall,      // se ecall, 1
+    output halt_ebreak);    // se ebreak, 1
     // ================== FIOS ==================
     // Instrução + PC
     wire [31:0] pc, pc_next, pc_target, pc_plus4, instr;
@@ -23,6 +27,10 @@ module cpu(input clk, input rst);
     wire [1:0] result_src, pc_src;
     wire [2:0] imm_src;
     wire [3:0] alu_ctrl;
+
+    // ================== ecall / ebreak ==================
+    assign halt_ecall  = (instr == 32'h00000073);
+    assign halt_ebreak = (instr == 32'h00100073);
 
     // ================== VALORES PC ==================
     assign pc_plus4 = pc + 4;

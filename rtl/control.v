@@ -73,6 +73,10 @@ module control(
                 if (branch)            // condição validada pra desvio
                     pc_src = 2'b01;    // desvio
             end
+            // o opcode '1110011' de ecall/ebreak foi ignorado conscientemente, pois o
+            // comportamento que decidi aplicar para ambas as instruções foi ignorar.
+            // de qualquer forma, quando uma dessas instruções é decodificada, um indicador
+            // é retornado por "cpu.v" e cabe ao testbench tratar o ecall/ebreak
         endcase
     end
 endmodule

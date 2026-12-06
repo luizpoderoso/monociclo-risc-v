@@ -21,7 +21,10 @@ main:
 	addi s6, x0, 3 	# n = número de discos
 	
 	jal hanoi 		# chama a função recursiva de fato
-	fim: j fim 		# laço infinito: mantém o PC parado (substitui o ecall de saída)
+
+	# finalizar execução
+	li a7, 10
+	ecall
 
 mover:  				# move o disco do topo da torre de origem (s0/s1) para o topo da torre de destino (s2/s3)
 	slli t0, s1, 2 		# t0 <- offset do endereço do topo da torre de origem (idx << 2)
