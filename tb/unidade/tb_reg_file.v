@@ -1,4 +1,4 @@
-`include "reg_file.v"
+`timescale 1ns/1ps
 
 module tb_reg_file;
     reg         clk = 0;
@@ -9,8 +9,9 @@ module tb_reg_file;
 
     integer erros = 0, testes = 0, i;
 
-    localparam [4:0]  X0 = 5'd0, X2 = 5'd2, X5 = 5'd5, X7 = 5'd7, X31 = 5'd31;
+    localparam [4:0]  X0 = 5'd0, X2 = 5'd2, X3 = 5'd3, X5 = 5'd5, X7 = 5'd7, X31 = 5'd31;
     localparam [31:0] SP_INICIAL = 32'h00003ffc;
+    localparam [31:0] GP_INICIAL = 32'h00001800;
     localparam [31:0] BASE = 32'hA5000000;      // valor de xi = BASE + i * PASSO
     localparam [31:0] PASSO = 32'h01010101;
     localparam        NREGS = 32;
@@ -57,11 +58,11 @@ module tb_reg_file;
     initial begin
         we3 = 0; a1 = 0; a2 = 0; a3 = 0; wd3 = 0;
 
-        // 1) estado inicial: todos em 0, exceto x2 (sp)
+        // 1) estado inicial: todos em 0, exceto x2 (sp) e x3 (gp)
         for (i = 0; i < NREGS; i = i + 1) begin
             a1 = i; a2 = i;
-            verifica_rd1((i == X2) ? SP_INICIAL : 32'b0, "estado inicial rd1");
-            verifica_rd2((i == X2) ? SP_INICIAL : 32'b0, "estado inicial rd2");
+            verifica_rd1((i == X2) ? SP_INICIAL : (i == X3) ? GP_INICIAL : 32'b0, "estado inicial rd1");
+            verifica_rd2((i == X2) ? SP_INICIAL : (i == X3) ? GP_INICIAL : 32'b0, "estado inicial rd2");
         end
 
         // 2) escreve valores distintos em x1..x31 e lê de volta pelas duas portas

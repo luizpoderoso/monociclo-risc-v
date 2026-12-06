@@ -1,4 +1,4 @@
-`include "branch_unit.v"
+`timescale 1ns/1ps
 
 module tb_branch_unit;
     reg  [31:0] a, b;

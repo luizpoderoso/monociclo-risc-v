@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module control(
     input [6:0] op,
     input [2:0] funct3,
@@ -7,6 +9,7 @@ module control(
     output reg mem_write,
     output reg alu_src,
     output reg reg_write,
+    output reg illegal,
     output reg [1:0] pc_src,
     output reg [1:0] result_src,
     output reg [2:0] imm_src,
@@ -21,6 +24,7 @@ module control(
         result_src = 2'b00;    // result vem da ALU
         imm_src    = 3'b000;   // tipo I
         alu_ctrl   = 4'b0000;  // soma
+        illegal    = 1'b0;     // operação ilegal apenas se um opcode inválido for detectado
 
         case (op)
             7'b0010011: begin          // tipo I (exceto os de carregamento e jalr)
@@ -72,6 +76,13 @@ module control(
                 imm_src = 3'b010;      // tipo B
                 if (branch)            // condição validada pra desvio
                     pc_src = 2'b01;    // desvio
+            end
+            7'b1110011: begin
+            end
+            7'b0001111: begin
+            end
+            default: begin
+                illegal = 1;
             end
             // o opcode '1110011' de ecall/ebreak foi ignorado conscientemente, pois o
             // comportamento que decidi aplicar para ambas as instruções foi ignorar.

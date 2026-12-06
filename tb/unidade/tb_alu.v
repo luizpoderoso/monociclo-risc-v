@@ -1,4 +1,4 @@
-`include "alu.v"
+`timescale 1ns/1ps
 
 module tb_alu;
     reg  [3:0]  alu_ctrl;

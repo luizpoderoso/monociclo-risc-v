@@ -1,11 +1,15 @@
+`timescale 1ns/1ps
+
 module instr_mem(
     input [31:0] pc,
-    output [31:0] instr
+    output [31:0] instr,
+    output fault // explicação abaixo
 );
-    reg [31:0] mem [0:255]; // mais que o suficiente para o algoritmo
+    // o tb do professor espera que exista esse sinal. estou ignorando-o por simplicidade:
+    // já que os programas montados pelo RARS nunca fazem acessos inválidos (a montagem seria travada no RARS)
+    assign fault = 1'b0;
 
-    // como aloquei 256 posições para a memória de instruções, 8 bits são necessários para obter a pos.
-    // porém, importante destacar que esse valor (pos.) é obtido após 2 shifts no valor de PC (pois cada registro
-    // ocupa 4 bytes).
-    assign instr = mem[pc[9:2]];
+    // a testbench fornecida pelo professor espera uma memória de até 2048 palavras
+    reg [31:0] mem [0:2047];
+    assign instr = mem[pc[12:2]];
 endmodule

@@ -1,4 +1,4 @@
-`include "pc_reg.v"
+`timescale 1ns/1ps
 
 module tb_pc_reg;
     reg         clk = 0;

@@ -1,4 +1,4 @@
-`include "data_mem.v"
+`timescale 1ns/1ps
 
 module tb_data_mem;
     reg         clk = 0;

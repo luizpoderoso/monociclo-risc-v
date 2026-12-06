@@ -1,4 +1,4 @@
-`include "load_unit.v"
+`timescale 1ns/1ps
 
 module tb_load_unit;
     reg  [31:0] word;

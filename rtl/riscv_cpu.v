@@ -1,19 +1,15 @@
-`include "alu.v"
-`include "control.v"
-`include "data_mem.v"
-`include "imm_gen.v"
-`include "instr_mem.v"
-`include "pc_reg.v"
-`include "reg_file.v"
-`include "branch_unit.v"
-`include "load_unit.v"
-`include "store_unit.v"
+`timescale 1ns/1ps
 
-module cpu(
+module riscv_cpu(
     input clk, 
     input rst,
-    output halt_ecall,      // se ecall, 1
-    output halt_ebreak);    // se ebreak, 1
+    output halt_ecall,
+    output halt_ebreak,
+    output fault,
+    output illegal,
+    output [31:0] dbg_pc,
+    output [31:0] dbg_instr
+);
     // ================== FIOS ==================
     // Instrução + PC
     wire [31:0] pc, pc_next, pc_target, pc_plus4, instr;
@@ -28,9 +24,11 @@ module cpu(
     wire [2:0] imm_src;
     wire [3:0] alu_ctrl;
 
-    // ================== ecall / ebreak ==================
+    // ================== debug ==================
     assign halt_ecall  = (instr == 32'h00000073);
     assign halt_ebreak = (instr == 32'h00100073);
+    assign dbg_pc = pc;
+    assign dbg_instr = instr;
 
     // ================== VALORES PC ==================
     assign pc_plus4 = pc + 4;
@@ -58,9 +56,10 @@ module cpu(
         .pc(pc)
     );
 
-    instr_mem I_MEM(
+    instr_mem u_imem(
         .pc(pc),
-        .instr(instr)
+        .instr(instr),
+        .fault() // só é utilizado pela tb do professor
     );
 
     control CTRL(
@@ -78,7 +77,7 @@ module cpu(
         .imm_src(imm_src)
     );
 
-    reg_file REG_FILE(
+    reg_file u_regfile(
         .we3(reg_write),
         .clk(clk),
         .a1(instr[19:15]),
@@ -110,7 +109,7 @@ module cpu(
         .branch(branch)
     );
 
-    data_mem D_MEM(
+    data_mem u_dmem(
         .we(mem_write),
         .clk(clk),
         .addr(alu_result),
@@ -118,18 +117,13 @@ module cpu(
         .rd(read_data)
     );
 
-    load_unit LOAD_UNIT(
-        .word(read_data),
-        .offset(alu_result[1:0]),
-        .funct3(instr[14:12]),
-        .load_data(load_data)
-    );
-
-    store_unit STORE_UNIT(
-        .old_word(read_data),
+    lsu u_lsu (
+        .addr(alu_result),
         .store_data(write_data),
-        .offset(alu_result[1:0]),
         .funct3(instr[14:12]),
-        .new_word(new_word)
+        .dmem_rdata(read_data),
+        .dmem_wdata(new_word),
+        .load_data(load_data),
+        .fault(fault)
     );
 endmodule

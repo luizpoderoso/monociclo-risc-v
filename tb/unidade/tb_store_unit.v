@@ -1,4 +1,4 @@
-`include "store_unit.v"
+`timescale 1ns/1ps
 
 module tb_store_unit;
     reg  [31:0] old_word, store_data;

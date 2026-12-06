@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module imm_gen(
     input [2:0] imm_src,
     input [24:0] imm,

@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module alu(
     input [3:0] alu_ctrl,
     input [31:0] src_a,

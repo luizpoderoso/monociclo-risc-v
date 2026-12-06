@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module store_unit(
     input [31:0] old_word,
     input [31:0] store_data,

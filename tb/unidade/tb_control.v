@@ -1,20 +1,20 @@
-`include "control.v"
+`timescale 1ns/1ps
 
 module tb_control;
     reg  [6:0] op;
     reg  [2:0] funct3;
     reg        funct7_bit30;
     reg        branch;
-    wire       a_zero, mem_write, alu_src, reg_write;
+    wire       illegal, a_zero, mem_write, alu_src, reg_write;
     wire [1:0] pc_src, result_src;
     wire [2:0] imm_src;
     wire [3:0] alu_ctrl;
 
     integer erros = 0, testes = 0;
 
-    // palavra de controle completa (15 bits), na ordem da tabela:
-    // {reg_write, alu_src, a_zero, mem_write, imm_src, result_src, pc_src, alu_ctrl}
-    wire [14:0] controle = {reg_write, alu_src, a_zero, mem_write,
+    // palavra de controle completa (16 bits), na ordem da tabela:
+    // {illegal, reg_write, alu_src, a_zero, mem_write, imm_src, result_src, pc_src, alu_ctrl}
+    wire [15:0] controle = {illegal, reg_write, alu_src, a_zero, mem_write,
                             imm_src, result_src, pc_src, alu_ctrl};
 
     // opcodes
@@ -44,39 +44,40 @@ module tb_control;
     localparam PC_4 = 2'b00, PC_IMM = 2'b01, PC_ALU = 2'b10;
 
     // monta a palavra de controle esperada a partir das colunas da tabela
-    function [14:0] cw(input rw, input as, input az, input mw, input [2:0] imm,
+        function [15:0] cw(input il, input rw, input as, input az, input mw, input [2:0] imm,
                        input [1:0] res, input [1:0] pc, input [3:0] alu);
-        cw = {rw, as, az, mw, imm, res, pc, alu};
+        cw = {il, rw, as, az, mw, imm, res, pc, alu};
     endfunction
 
     // palavras de controle esperadas por classe
-    `define CW_R(alu)    cw(1, 0, 0, 0, IMM_I, RES_ALU,   PC_4,   alu)
-    `define CW_IMM(alu)  cw(1, 1, 0, 0, IMM_I, RES_ALU,   PC_4,   alu)
-    `define CW_LOAD      cw(1, 1, 0, 0, IMM_I, RES_MEM,   PC_4,   ADD)
-    `define CW_STORE     cw(0, 1, 0, 1, IMM_S, RES_ALU,   PC_4,   ADD)
-    `define CW_BR(pc)    cw(0, 0, 0, 0, IMM_B, RES_ALU,   pc,     ADD)
-    `define CW_JAL       cw(1, 0, 0, 0, IMM_J, RES_PC4,   PC_IMM, ADD)
-    `define CW_JALR      cw(1, 1, 0, 0, IMM_I, RES_PC4,   PC_ALU, ADD)
-    `define CW_LUI       cw(1, 1, 1, 0, IMM_U, RES_ALU,   PC_4,   ADD)
-    `define CW_AUIPC     cw(1, 0, 0, 0, IMM_U, RES_PCIMM, PC_4,   ADD)
-    `define CW_NADA      cw(0, 0, 0, 0, IMM_I, RES_ALU,   PC_4,   ADD)
+    `define CW_R(alu)    cw(0, 1, 0, 0, 0, IMM_I, RES_ALU,   PC_4,   alu)
+    `define CW_IMM(alu)  cw(0, 1, 1, 0, 0, IMM_I, RES_ALU,   PC_4,   alu)
+    `define CW_LOAD      cw(0, 1, 1, 0, 0, IMM_I, RES_MEM,   PC_4,   ADD)
+    `define CW_STORE     cw(0, 0, 1, 0, 1, IMM_S, RES_ALU,   PC_4,   ADD)
+    `define CW_BR(pc)    cw(0, 0, 0, 0, 0, IMM_B, RES_ALU,   pc,     ADD)
+    `define CW_JAL       cw(0, 1, 0, 0, 0, IMM_J, RES_PC4,   PC_IMM, ADD)
+    `define CW_JALR      cw(0, 1, 1, 0, 0, IMM_I, RES_PC4,   PC_ALU, ADD)
+    `define CW_LUI       cw(0, 1, 1, 1, 0, IMM_U, RES_ALU,   PC_4,   ADD)
+    `define CW_AUIPC     cw(0, 1, 0, 0, 0, IMM_U, RES_PCIMM, PC_4,   ADD)
+    `define CW_NADA      cw(0, 0, 0, 0, 0, IMM_I, RES_ALU,   PC_4,   ADD)   // nop válido
+    `define CW_INV       cw(1, 0, 0, 0, 0, IMM_I, RES_ALU,   PC_4,   ADD)   // instrução inválida
 
     control dut (.op(op), .funct3(funct3), .funct7_bit30(funct7_bit30), .branch(branch),
-                 .a_zero(a_zero), .mem_write(mem_write), .alu_src(alu_src),
+                 .illegal(illegal), .a_zero(a_zero), .mem_write(mem_write), .alu_src(alu_src),
                  .reg_write(reg_write), .pc_src(pc_src), .result_src(result_src),
                  .imm_src(imm_src), .alu_ctrl(alu_ctrl));
 
     // compara a palavra de controle completa com a esperada e conta erros
-    task verifica(input [14:0] esperado, input [8*32-1:0] nome);
+    task verifica(input [15:0] esperado, input [8*32-1:0] nome);
         begin
             #1 testes = testes + 1;
             if (controle !== esperado) begin
                 erros = erros + 1;
-                $display("ERRO %0s: op=%b f3=%b b30=%b br=%b -> rw=%b as=%b az=%b mw=%b imm=%b res=%b pc=%b alu=%b (esperado rw=%b as=%b az=%b mw=%b imm=%b res=%b pc=%b alu=%b)",
+                $display("ERRO %0s: op=%b f3=%b b30=%b br=%b -> il=%b rw=%b as=%b az=%b mw=%b imm=%b res=%b pc=%b alu=%b (esperado il=%b rw=%b as=%b az=%b mw=%b imm=%b res=%b pc=%b alu=%b)",
                          nome, op, funct3, funct7_bit30, branch,
-                         controle[14], controle[13], controle[12], controle[11],
+                         controle[15], controle[14], controle[13], controle[12], controle[11],
                          controle[10:8], controle[7:6], controle[5:4], controle[3:0],
-                         esperado[14], esperado[13], esperado[12], esperado[11],
+                         esperado[15], esperado[14], esperado[13], esperado[12], esperado[11],
                          esperado[10:8], esperado[7:6], esperado[5:4], esperado[3:0]);
             end
         end
@@ -84,7 +85,7 @@ module tb_control;
 
     // aplica as entradas e verifica
     task testa(input [6:0] o, input [2:0] f3, input b30, input br,
-               input [14:0] esperado, input [8*32-1:0] nome);
+               input [15:0] esperado, input [8*32-1:0] nome);
         begin
             op = o; funct3 = f3; funct7_bit30 = b30; branch = br;
             verifica(esperado, nome);
@@ -166,10 +167,10 @@ module tb_control;
         testa(OP_SYS,   F3_ADD, 0, 0, `CW_NADA, "ebreak");   // difere de ecall só no imm (bit 20)
         testa(OP_FENCE, F3_ADD, 0, 0, `CW_NADA, "fence");
 
-        // ---------------- opcodes inválidos: tudo em 0 ----------------
-        testa(OP_INV_ZERO, F3_ADD, 0, 0, `CW_NADA, "invalido 0000000");
-        testa(OP_INV_UNS,  F3_AND, 1, 1, `CW_NADA, "invalido 1111111");
-        testa(OP_INV_FP,   F3_ADD, 0, 1, `CW_NADA, "invalido 1010011 (OP-FP)");
+        // ---------------- opcodes inválidos: illegal = 1 ----------------
+        testa(OP_INV_ZERO, F3_ADD, 0, 0, `CW_INV, "invalido 0000000");
+        testa(OP_INV_UNS,  F3_AND, 1, 1, `CW_INV, "invalido 1111111");
+        testa(OP_INV_FP,   F3_ADD, 0, 1, `CW_INV, "invalido 1010011 (OP-FP)");
 
         // ---------------- entrada de desvio em 1 fora de branch não muda nada ----------------
         testa(OP_R,     F3_ADD, 0, 1, `CW_R(ADD), "add com branch=1");

@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module reg_file(
     input we3,
     input clk,
@@ -8,21 +10,22 @@ module reg_file(
     output [31:0] rd1,
     output [31:0] rd2
 );
-    reg [31:0] mem [0:31]; // 32 registradores
+    reg [31:0] x [0:31]; // 32 registradores
     integer i;
 
     // inicializa todos os registradores com 0 (exceto x2/sp)
     initial begin
         for (i = 0; i < 32; i = i + 1)
-            mem[i] = 32'b0;
-        mem[2] = 32'h3ffc;   // sp
+            x[i] = 32'b0;
+        x[2] = 32'h3ffc;   // sp
+        x[3] = 32'h1800;   // gp
     end
     
-    assign rd1 = mem[a1];
-    assign rd2 = mem[a2];
+    assign rd1 = x[a1];
+    assign rd2 = x[a2];
 
     always @(posedge clk) begin
         if (we3 && a3 != 0)
-            mem[a3] <= wd3;
+            x[a3] <= wd3;
     end
 endmodule

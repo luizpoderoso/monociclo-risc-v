@@ -1,4 +1,4 @@
-`include "imm_gen.v"
+`timescale 1ns/1ps
 
 module tb_imm_gen;
     reg  [2:0]  imm_src;
