@@ -33,8 +33,9 @@ module control(
             end
             7'b1100111: begin          // tipo I - jalr
                 reg_write  = 1'b1;     // grava em rd
+                alu_src    = 1'b1;     // src_b = imediato   ← faltava
                 result_src = 2'b10;    // result = pc + 4
-                pc_src     = 2'b10;    // pc = pc + imm
+                pc_src     = 2'b10;    // pc = rs1 + imm (saída da ALU)
             end
             7'b0000011: begin          // tipo I - carregamento (lw, lb, lh, etc.)
                 reg_write  = 1'b1;     // grava em rd
@@ -69,7 +70,7 @@ module control(
             end
             7'b1100011: begin          // tipo B
                 imm_src = 3'b010;      // tipo B
-                if (branch)            // se rd1 == rd2
+                if (branch)            // condição validada pra desvio
                     pc_src = 2'b01;    // desvio
             end
         endcase
