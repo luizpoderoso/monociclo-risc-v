@@ -7,6 +7,7 @@
 `include "reg_file.v"
 `include "branch_unit.v"
 `include "load_unit.v"
+`include "store_unit.v"
 
 module cpu(input clk, input rst);
     // ================== FIOS ==================
@@ -16,7 +17,7 @@ module cpu(input clk, input rst);
     wire [31:0] imm_ext, rd1, src_a, src_b, alu_result;
     wire branch, a_zero;
     // Memória de Dados + Result
-    wire [31:0] write_data, read_data, load_data, result;
+    wire [31:0] write_data, new_word, read_data, load_data, result;
     // Control
     wire mem_write, alu_src, reg_write;
     wire [1:0] result_src, pc_src;
@@ -91,7 +92,7 @@ module cpu(input clk, input rst);
         .src_a(src_a),
         .src_b(src_b),
         .alu_result(alu_result),
-        .zero() // não é mais utilizado pelo cpu (fio 'branch')
+        .zero() // não é mais utilizado pelo cpu, substituí pelo fio 'branch' mas decidi deixar aq
     );
 
     branch_unit BRANCH_UNIT(
@@ -105,7 +106,7 @@ module cpu(input clk, input rst);
         .we(mem_write),
         .clk(clk),
         .addr(alu_result),
-        .wd(write_data),
+        .wd(new_word),
         .rd(read_data)
     );
 
@@ -114,5 +115,13 @@ module cpu(input clk, input rst);
         .offset(alu_result[1:0]),
         .funct3(instr[14:12]),
         .load_data(load_data)
+    );
+
+    store_unit STORE_UNIT(
+        .old_word(read_data),
+        .store_data(write_data),
+        .offset(alu_result[1:0]),
+        .funct3(instr[14:12]),
+        .new_word(new_word)
     );
 endmodule

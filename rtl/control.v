@@ -41,7 +41,7 @@ module control(
                 alu_src    = 1'b1;     // src_b = imediato
                 result_src = 2'b01;    // result vem da memória
             end
-            7'b0100011: begin          // sw
+            7'b0100011: begin          // tipo S
                 mem_write = 1'b1;      // pode escrever na memória
                 alu_src   = 1'b1;      // src_b = imediato
                 imm_src   = 3'b001;    // tipo S
