@@ -68,6 +68,7 @@ module riscv_cpu(
         .funct7_bit30(instr[30]),
         .branch(branch),
         .a_zero(a_zero),
+        .illegal(illegal),
         .mem_write(mem_write),
         .alu_src(alu_src),
         .reg_write(reg_write),
